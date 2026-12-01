@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 import { pixelate } from "@remotion/effects/pixelate";
 import { HtmlInCanvas } from "remotion";
+import { convexBarrelDistortion } from "./convexBarrelDistortion";
 
-const pixelationEffects = [pixelate({ blockSize: 4 })];
+const screenEffects = [
+  pixelate({ blockSize: 4 }),
+  convexBarrelDistortion({ amount: 0.06 }),
+];
 
 type Props = {
   children: ReactNode;
@@ -34,7 +38,7 @@ export function PixelatedLayer({
     >
       {supported ? (
         <HtmlInCanvas
-          effects={pixelationEffects}
+          effects={screenEffects}
           height={height}
           width={width}
           style={{ height: "100%", width: "100%" }}

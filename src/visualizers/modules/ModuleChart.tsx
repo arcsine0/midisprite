@@ -2,7 +2,7 @@ import type { MidiNote } from "../../core/project/midiProject";
 import { SPECTRUM_BANDS } from "../../core/project/audioFeatures";
 import { VISUALIZER_ACCENTS } from "../../core/visualPalette";
 import { getInstrumentColor, getLaunchpadKey } from "../midi/instrumentColors";
-import type { ModuleId } from "./registry";
+import { getModuleLabel, type ModuleId } from "./registry";
 
 type Props = {
   frame: number;
@@ -184,7 +184,7 @@ export function ModuleChart({
     chart = Array.from({ length: 16 }, (_, index) => {
       const pad = launchpadPads[index];
       const x = 96 + (index % 4) * 76;
-      const y = 88 + Math.floor(index / 4) * 76;
+      const y = 98 + Math.floor(index / 4) * 76;
       if (!pad) {
         return (
           <g key={`empty-${index}`}>
@@ -463,7 +463,35 @@ export function ModuleChart({
       className="block h-full w-full"
       viewBox="0 0 492 474"
     >
-      {chart}
+      <defs>
+        <clipPath id={`monitor-screen-${id}`}>
+          <path d="M74 70 Q246 18 418 70 Q452 70 452 104 V336 Q452 355 418 355 Q246 390 74 355 Q40 355 40 336 V104 Q40 70 74 70 Z" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#monitor-screen-${id})`}>
+        {chart}
+        <path
+          d={Array.from(
+            { length: 108 },
+            (_, index) => `M48 ${62 + index * 3}H444`,
+          ).join(" ")}
+          fill="none"
+          stroke="#c8d993"
+          strokeOpacity="0.07"
+          strokeWidth="1"
+        />
+        <text
+          fill="#c8d993"
+          fontFamily="MatrixType"
+          fontSize="14"
+          fontWeight="700"
+          letterSpacing="1"
+          x="66"
+          y="96"
+        >
+          {getModuleLabel(id).toUpperCase()}
+        </text>
+      </g>
     </svg>
   );
 }

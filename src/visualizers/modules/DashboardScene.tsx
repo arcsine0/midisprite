@@ -12,7 +12,10 @@ import {
 import { getRecentNoteEvents } from "../midi/recentNoteEvents";
 import { ModuleChart } from "./ModuleChart";
 import { PixelatedLayer } from "./PixelatedLayer";
-import { getModuleLabel, type ModuleId, type ModuleIds } from "./registry";
+import type { ModuleIds } from "./registry";
+import pixelMonitorSprite from "../../../assets/sprites/module-monitor-pixel.png";
+import pianoRollSprite from "../../../assets/sprites/piano-roll-monitor-pixel.png";
+import knobSprite from "../../../assets/sprites/monitor-knob-pixel.png";
 
 type Props = {
   frame: number;
@@ -28,9 +31,7 @@ type Props = {
   spectrum: number[];
 };
 
-const GRID = "#1a2933";
 const MUTED = "#78909b";
-const WHITE = "#d6e5e8";
 const MODULE_POSITIONS = [
   [48, 132],
   [540, 132],
@@ -225,10 +226,10 @@ export function DashboardScene({
       note.midi <= maxPitch,
   );
   const pitchNotes = getNotesInRange(notes, Math.max(0, time - 8), time);
-  const pitchHeight = ROLL.height - 76;
+  const pitchHeight = ROLL.height - 310;
   const pitchCount = maxPitch - minPitch + 1;
   const noteHeight = pitchHeight / pitchCount;
-  const playheadX = ((time - rollStart) / 8) * (ROLL.width - 60);
+  const playheadX = ((time - rollStart) / 8) * (ROLL.width - 192);
   const tempo = tempos.reduce(
     (current, item) => (item.time <= time ? item.bpm : current),
     120,
@@ -249,6 +250,18 @@ export function DashboardScene({
       };
     }).filter((mark) => mark.time >= start && mark.time < end);
   });
+  const activity = Math.min(
+    1,
+    Math.max(
+      beatPulse,
+      ...spectrum.slice(spectrumStart, spectrumStart + SPECTRUM_BANDS),
+      ...recentNotes.map(
+        (note) =>
+          note.velocity * Math.max(0, 1 - (time - note.startSeconds) / 1.5),
+      ),
+    ),
+  );
+  const knobAngle = (frame * 1.25) % 360;
 
   return (
     <div style={{ height: 1920, position: "relative", width: 1080 }}>
@@ -259,50 +272,59 @@ export function DashboardScene({
         viewBox="0 0 1080 1920"
       >
         <defs>
-          <linearGradient id="monitor-metal" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#667178" />
-            <stop offset="18%" stopColor="#3c474e" />
-            <stop offset="72%" stopColor="#29333a" />
-            <stop offset="100%" stopColor="#161d22" />
-          </linearGradient>
-          <filter
-            height="140%"
-            id="monitor-shadow"
-            width="125%"
-            x="-12%"
-            y="-12%"
-          >
-            <feDropShadow
-              dx="0"
-              dy="7"
-              floodColor="#000000"
-              floodOpacity="0.76"
-              stdDeviation="6"
-            />
-          </filter>
+          <radialGradient id="terminal-backdrop" cx="50%" cy="44%" r="72%">
+            <stop offset="0%" stopColor="#182017" />
+            <stop offset="72%" stopColor="#0b100b" />
+            <stop offset="100%" stopColor="#050705" />
+          </radialGradient>
+          <pattern id="backdrop-pixels" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M4 7h4v4H4zm21 3h3v3h-3zm12 18h5v5h-5zM10 36h3v3h-3zm17 7h4v3h-4z" fill="#91ad62" opacity=".12" />
+            <path d="M16 19h3v3h-3zm23 26h2v2h-2zM2 27h2v2H2z" fill="#c8d993" opacity=".08" />
+          </pattern>
+          <clipPath id="roll-screen">
+            <path d="M108 108 Q492 26 876 108 Q932 108 932 151 V463 Q932 490 876 490 Q492 550 108 490 Q52 490 52 463 V151 Q52 108 108 108 Z" />
+          </clipPath>
         </defs>
-        <rect fill="#04080c" height="1920" width="1080" />
+        <rect fill="url(#terminal-backdrop)" height="1920" width="1080" />
+        <rect fill="url(#backdrop-pixels)" height="1920" width="1080" />
+        <path
+          d="M60 28 H1020 L1034 42 V76 L1020 90 H60 L46 76 V42 Z"
+          fill="#10150f"
+          shapeRendering="crispEdges"
+          stroke="#746b4a"
+          strokeWidth="3"
+        />
+        <path
+          d="M66 34 H1016 L1028 46 V72 L1016 84 H66 L52 72 V46 Z"
+          fill="none"
+          shapeRendering="crispEdges"
+          stroke="#343b27"
+          strokeWidth="2"
+        />
+        <rect fill="#91ad62" height="8" shapeRendering="crispEdges" width="8" x="70" y="50" />
+        <rect fill="#c8d993" height="4" shapeRendering="crispEdges" width="4" x="72" y="52" />
         <text
-          fill={WHITE}
+          fill="#c8d993"
           fontFamily="MatrixType Display"
-          fontSize="24"
+          fontSize="22"
           fontWeight="700"
-          x="48"
-          y="66"
+          x="88"
+          y="68"
         >
           {titleText}
         </text>
         <text
-          fill={MUTED}
+          fill="#9aa878"
           fontFamily="MatrixType"
-          fontSize="16"
+          fontSize="14"
           textAnchor="end"
-          x="1032"
-          y="66"
+          x="1004"
+          y="67"
         >
           MIDI / {tempo.toFixed(0)} BPM / {time.toFixed(2)} SEC
         </text>
-        <line stroke={GRID} strokeWidth="2" x1="48" x2="1032" y1="92" y2="92" />
+        <rect fill="#708d4c" height="8" shapeRendering="crispEdges" width="8" x="1016" y="54" />
+        <rect fill="#c8d993" height="4" shapeRendering="crispEdges" width="4" x="1018" y="56" />
 
         {MODULE_POSITIONS.map(([x, y], slot) => (
           <g
@@ -310,204 +332,205 @@ export function DashboardScene({
             opacity={moduleEffects[slot].opacity}
             transform={`translate(${x + moduleEffects[slot].offset} ${y})`}
           >
-            <ModulePanel
-              frame={frame}
-              id={modules[slot]}
-              activeEventCount={recentNotes.length}
-              instrumentCount={instrumentCount}
-              launchpadPadCount={launchpadPads.length}
-              spectrum={spectrum}
-              spectrumStart={spectrumStart}
-            />
+            <ModulePanel activity={activity} knobAngle={knobAngle} />
           </g>
         ))}
 
         <g transform={`translate(${ROLL.x} ${ROLL.y})`}>
-          <path
-            d={`M16 0 H${ROLL.width - 16} L${ROLL.width} 16 V${ROLL.height - 16} L${ROLL.width - 16} ${ROLL.height} H16 L0 ${ROLL.height - 16} V16 Z`}
-            fill="url(#monitor-metal)"
-            filter="url(#monitor-shadow)"
-            stroke="#10171b"
-            strokeWidth="3"
+          <image
+            href={pianoRollSprite}
+            height={ROLL.height}
+            imageRendering="pixelated"
+            preserveAspectRatio="none"
+            width={ROLL.width}
           />
-          <path
-            d={`M18 7 H${ROLL.width - 18} L${ROLL.width - 7} 18 V${ROLL.height - 18} L${ROLL.width - 18} ${ROLL.height - 7} H18 L7 ${ROLL.height - 18} V18 Z`}
-            fill="none"
-            opacity="0.7"
-            stroke="#78838a"
-            strokeWidth="2"
+          <MonitorControls
+            activity={activity}
+            knobAngle={knobAngle}
+            knobCenter={{ x: 884, y: 616 }}
+        knobSize={68}
+            lightSize={16}
+            lights={[[64, 610], [99, 610], [133, 610]]}
           />
-          <rect
-            fill="#141d22"
-            height={ROLL.height - 70}
-            stroke="#0a1014"
-            strokeWidth="3"
-            width={ROLL.width - 24}
-            x="12"
-            y="48"
-          />
-          <rect
-            fill="#050b10"
-            height={ROLL.height - 76}
-            width={ROLL.width - 32}
-            x="20"
-            y="50"
-          />
-          <MonitorScrew x={14} y={14} />
-          <MonitorScrew x={ROLL.width - 14} y={14} />
-          <MonitorScrew x={14} y={ROLL.height - 14} />
-          <MonitorScrew x={ROLL.width - 14} y={ROLL.height - 14} />
-          <text
-            fill={WHITE}
-            fontFamily="MatrixType"
-            fontSize="18"
-            fontWeight="600"
-            x="18"
-            y="30"
-          >
-            PIANO ROLL
-          </text>
-          <text
-            fill={MUTED}
-            fontFamily="MatrixType"
-            fontSize="14"
-            textAnchor="end"
-            x={ROLL.width - 18}
-            y="30"
-          >
-            {instrumentCount} PARTS / {notes.length} EVENTS
-          </text>
-          <g transform="translate(44 50)">
-            {Array.from({ length: pitchCount }, (_, index) => {
-              const pitch = maxPitch - index;
-              const y = index * noteHeight;
-              const octave = pitch % 12 === 0;
-              return (
-                <g key={pitch}>
-                  {octave && (
-                    <rect
-                      fill="#0c151c"
-                      height={noteHeight}
-                      width={ROLL.width - 60}
-                      x="0"
-                      y={y}
-                    />
-                  )}
-                  <line
-                    stroke={octave ? "#2a3d47" : GRID}
-                    strokeWidth={octave ? 1.5 : 1}
-                    x1="0"
-                    x2={ROLL.width - 60}
-                    y1={y + noteHeight}
-                    y2={y + noteHeight}
-                  />
-                  {octave && (
-                    <text
-                      fill={MUTED}
-                      fontFamily="MatrixType"
-                      fontSize="13"
-                      x="-37"
-                      y={y + noteHeight - 2}
-                    >{`C${Math.floor(pitch / 12) - 1}`}</text>
-                  )}
-                </g>
-              );
-            })}
-            {beatMarks.map((mark, index) => {
-              const x = ((mark.time - rollStart) / 8) * (ROLL.width - 60);
-              return (
-                <line
-                  key={`${mark.time}-${index}`}
-                  stroke={mark.strong ? "#30414a" : GRID}
-                  strokeWidth={mark.strong ? 2 : 1}
-                  x1={x}
-                  x2={x}
-                  y1="0"
-                  y2={pitchHeight}
-                />
-              );
-            })}
-            {rollNotes.map((note, index) => {
-              const visibleStart = Math.max(note.startSeconds, rollStart);
-              const visibleEnd = Math.min(
-                note.startSeconds + note.durationSeconds,
-                rollEnd,
-              );
-              const x = ((visibleStart - rollStart) / 8) * (ROLL.width - 60);
-              const width = Math.max(
-                3,
-                ((visibleEnd - visibleStart) / 8) * (ROLL.width - 60),
-              );
-              const y = (maxPitch - note.midi) * noteHeight + 1;
-              return (
-                <rect
-                  key={`${note.track}-${note.startSeconds}-${note.midi}-${index}`}
-                  fill={getInstrumentColor(note)}
-                  height={Math.max(3, noteHeight - 2)}
-                  opacity={0.48 + note.velocity * 0.52}
-                  rx="1"
-                  width={Math.min(width, ROLL.width - 60 - x)}
-                  x={x}
-                  y={y}
-                />
-              );
-            })}
-            <line
-              stroke="#f3fbfa"
-              strokeOpacity="0.8"
+          <g clipPath="url(#roll-screen)">
+            <path
+              d="M140 84 H844 L852 92 V112 L844 120 H140 L132 112 V92 Z"
+              fill="#080c0a"
+              fillOpacity="0.92"
+              shapeRendering="crispEdges"
+              stroke="#414b30"
               strokeWidth="2"
-              x1={playheadX}
-              x2={playheadX}
-              y1="0"
-              y2={pitchHeight}
             />
-            {notes.length === 0 && (
-              <text
-                fill={MUTED}
-                fontFamily="MatrixType"
-                fontSize="18"
-                textAnchor="middle"
-                x={(ROLL.width - 60) / 2}
-                y={pitchHeight / 2}
-              >
-                NO MIDI LOADED
-              </text>
-            )}
+            <text
+              fill="#c8d993"
+              fontFamily="MatrixType"
+              fontSize="18"
+              fontWeight="600"
+              x="144"
+              y="108"
+            >
+              PIANO ROLL
+            </text>
+            <text
+              fill="#8c9d68"
+              fontFamily="MatrixType"
+              fontSize="14"
+              textAnchor="end"
+              x="840"
+              y="108"
+            >
+              {instrumentCount} PARTS / {notes.length} EVENTS
+            </text>
+          </g>
+          <g clipPath="url(#roll-screen)" shapeRendering="crispEdges">
+            <g transform="translate(96 126)">
+              {Array.from({ length: pitchCount }, (_, index) => {
+                const pitch = maxPitch - index;
+                const y = index * noteHeight;
+                const octave = pitch % 12 === 0;
+                return (
+                  <g key={pitch}>
+                    {octave && (
+                      <rect
+                        fill="#11180f"
+                        height={noteHeight}
+                        width={ROLL.width - 192}
+                        x="0"
+                        y={y}
+                      />
+                    )}
+                    <line
+                      stroke={octave ? "#34422a" : "#1b261b"}
+                      strokeWidth={octave ? 1.5 : 1}
+                      x1="0"
+                      x2={ROLL.width - 192}
+                      y1={y + noteHeight}
+                      y2={y + noteHeight}
+                    />
+                    {octave && (
+                      <text
+                        fill={MUTED}
+                        fontFamily="MatrixType"
+                        fontSize="13"
+                        x="-37"
+                        y={y + noteHeight - 2}
+                      >{`C${Math.floor(pitch / 12) - 1}`}</text>
+                    )}
+                  </g>
+                );
+              })}
+              {beatMarks.map((mark, index) => {
+                const x = ((mark.time - rollStart) / 8) * (ROLL.width - 192);
+                return (
+                  <line
+                    key={`${mark.time}-${index}`}
+                    stroke={mark.strong ? "#34422a" : "#1b261b"}
+                    strokeWidth={mark.strong ? 2 : 1}
+                    x1={x}
+                    x2={x}
+                    y1="0"
+                    y2={pitchHeight}
+                  />
+                );
+              })}
+              {rollNotes.map((note, index) => {
+                const visibleStart = Math.max(note.startSeconds, rollStart);
+                const visibleEnd = Math.min(
+                  note.startSeconds + note.durationSeconds,
+                  rollEnd,
+                );
+                const x = ((visibleStart - rollStart) / 8) * (ROLL.width - 192);
+                const width = Math.max(
+                  3,
+                  ((visibleEnd - visibleStart) / 8) * (ROLL.width - 192),
+                );
+                const y = (maxPitch - note.midi) * noteHeight + 1;
+                return (
+                  <rect
+                    key={`${note.track}-${note.startSeconds}-${note.midi}-${index}`}
+                    fill={getInstrumentColor(note)}
+                    height={Math.max(3, noteHeight - 2)}
+                    opacity={0.48 + note.velocity * 0.52}
+                    width={Math.min(width, ROLL.width - 192 - x)}
+                    x={x}
+                    y={y}
+                  />
+                );
+              })}
+              <line
+                stroke="#c8d993"
+                strokeOpacity="0.8"
+                strokeWidth="2"
+                x1={playheadX}
+                x2={playheadX}
+                y1="0"
+                y2={pitchHeight}
+              />
+              {notes.length === 0 && (
+                <text
+                  fill={MUTED}
+                  fontFamily="MatrixType"
+                  fontSize="18"
+                  textAnchor="middle"
+                  x={(ROLL.width - 192) / 2}
+                  y={pitchHeight / 2}
+                >
+                  NO MIDI LOADED
+                </text>
+              )}
+            </g>
+            <path
+              d={Array.from({ length: 105 }, (_, index) => `M98 ${128 + index * 4}H886`).join(" ")}
+              fill="none"
+              shapeRendering="crispEdges"
+              stroke="#b6ce82"
+              strokeOpacity="0.055"
+              strokeWidth="1"
+            />
           </g>
           <text
-            fill={MUTED}
+            clipPath="url(#roll-screen)"
+            fill="#8c9d68"
             fontFamily="MatrixType"
             fontSize="13"
-            x="44"
-            y={ROLL.height - 12}
+            x="210"
+            y="498"
           >{`${rollStart.toFixed(1)} SEC`}</text>
           <text
-            fill={MUTED}
+            clipPath="url(#roll-screen)"
+            fill="#8c9d68"
             fontFamily="MatrixType"
             fontSize="13"
             textAnchor="end"
-            x={ROLL.width - 16}
-            y={ROLL.height - 12}
+            x="774"
+            y="498"
           >{`${rollEnd.toFixed(1)} SEC`}</text>
         </g>
 
-        <line
-          stroke={GRID}
-          strokeWidth="2"
-          x1="48"
-          x2="1032"
-          y1="1790"
-          y2="1790"
+        <path
+          d="M60 1790 H1020 L1032 1802 V1854 L1020 1866 H60 L48 1854 V1802 Z"
+          fill="#0d120c"
+          shapeRendering="crispEdges"
+          stroke="#5e6040"
+          strokeWidth="3"
         />
+        <path
+          d="M66 1798 H1016 L1024 1806 V1850 L1016 1858 H66 L56 1848 V1808 Z"
+          fill="none"
+          shapeRendering="crispEdges"
+          stroke="#282f20"
+          strokeWidth="2"
+        />
+        <rect fill="#91ad62" height="8" shapeRendering="crispEdges" width="8" x="68" y="1814" />
         <text
-          fill={MUTED}
+          fill="#a8bc79"
           fontFamily="MatrixType"
           fontSize="14"
-          x="48"
+          x="88"
           y="1822"
         >{`SIGNAL ${recentNotes.length ? "ACTIVE" : "IDLE"}  /  FRAME ${frame}`}</text>
         <text
-          fill={MUTED}
+          fill="#c8d993"
           fontFamily="MatrixType"
           fontSize="14"
           textAnchor="end"
@@ -517,182 +540,127 @@ export function DashboardScene({
           32-BIT DISPLAY
         </text>
       </svg>
-      <PixelatedLayer
-        height={1920}
-        left={0}
-        supported={pixelationSupported}
-        top={0}
-        width={1080}
-      >
-        <div style={{ height: 1920, position: "relative", width: 1080 }}>
-          {MODULE_POSITIONS.map(([left, top], slot) => (
-            <div
-              key={`module-${slot}`}
-              style={{
-                height: PANEL_HEIGHT,
-                left,
-                opacity: moduleEffects[slot].opacity,
-                position: "absolute",
-                top,
-                transform: `translateX(${moduleEffects[slot].offset}px)`,
-                width: PANEL_WIDTH,
-              }}
+      <div style={{ height: 1920, position: "relative", width: 1080 }}>
+        {MODULE_POSITIONS.map(([left, top], slot) => (
+          <div
+            key={`module-${slot}`}
+            style={{
+              clipPath:
+                "path('M74 70 Q246 18 418 70 Q452 70 452 104 V336 Q452 355 418 355 Q246 390 74 355 Q40 355 40 336 V104 Q40 70 74 70 Z')",
+              height: PANEL_HEIGHT,
+              left,
+              opacity: moduleEffects[slot].opacity,
+              position: "absolute",
+              top,
+              transform: `translateX(${moduleEffects[slot].offset}px)`,
+              width: PANEL_WIDTH,
+            }}
+          >
+            <PixelatedLayer
+              height={PANEL_HEIGHT}
+              left={0}
+              supported={pixelationSupported}
+              top={0}
+              width={PANEL_WIDTH}
             >
-              <ModuleChart
-                beatPulse={beatPulse}
-                frame={frame}
-                id={modules[slot]}
-                launchpadPads={launchpadPads}
-                maxPitch={maxPitch}
-                minPitch={minPitch}
-                notes={pitchNotes}
-                recentNotes={recentNotes}
-                spectrum={spectrum}
-                spectrumStart={spectrumStart}
-                time={time}
-                waveformPoints={waveformPoints}
-              />
-            </div>
-          ))}
-        </div>
-      </PixelatedLayer>
+              <div
+                style={{
+                  height: PANEL_HEIGHT,
+                  position: "relative",
+                  width: PANEL_WIDTH,
+                }}
+              >
+                <ModuleChart
+                  beatPulse={beatPulse}
+                  frame={frame}
+                  id={modules[slot]}
+                  launchpadPads={launchpadPads}
+                  maxPitch={maxPitch}
+                  minPitch={minPitch}
+                  notes={pitchNotes}
+                  recentNotes={recentNotes}
+                  spectrum={spectrum}
+                  spectrumStart={spectrumStart}
+                  time={time}
+                  waveformPoints={waveformPoints}
+                />
+              </div>
+            </PixelatedLayer>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
 function ModulePanel({
-  activeEventCount,
-  frame,
-  id,
-  instrumentCount,
-  launchpadPadCount,
-  spectrum,
-  spectrumStart,
+  activity,
+  knobAngle,
 }: {
-  activeEventCount: number;
-  frame: number;
-  id: ModuleId;
-  instrumentCount: number;
-  launchpadPadCount: number;
-  spectrum: number[];
-  spectrumStart: number;
+  activity: number;
+  knobAngle: number;
 }) {
   return (
     <g>
-      <path
-        d={`M12 0 H${PANEL_WIDTH - 12} L${PANEL_WIDTH} 12 V${PANEL_HEIGHT - 12} L${PANEL_WIDTH - 12} ${PANEL_HEIGHT} H12 L0 ${PANEL_HEIGHT - 12} V12 Z`}
-        fill="url(#monitor-metal)"
-        filter="url(#monitor-shadow)"
-        stroke="#10171b"
-        strokeWidth="3"
+      <image
+        href={pixelMonitorSprite}
+        height={PANEL_HEIGHT}
+        imageRendering="pixelated"
+        preserveAspectRatio="none"
+        width={PANEL_WIDTH}
       />
-      <path
-        d={`M17 7 H${PANEL_WIDTH - 17} L${PANEL_WIDTH - 7} 17 V${PANEL_HEIGHT - 17} L${PANEL_WIDTH - 17} ${PANEL_HEIGHT - 7} H17 L7 ${PANEL_HEIGHT - 17} V17 Z`}
-        fill="none"
-        opacity="0.7"
-        stroke="#78838a"
-        strokeWidth="2"
+      <MonitorControls
+        activity={activity}
+        knobAngle={knobAngle}
+        knobCenter={{ x: 422, y: 442 }}
+        knobSize={44}
+        lightSize={9}
+        lights={[[49, 437], [68, 437], [87, 437]]}
       />
-      <rect
-        fill="#141d22"
-        height="354"
-        stroke="#0a1014"
-        strokeWidth="3"
-        width={PANEL_WIDTH - 28}
-        x="14"
-        y="48"
-      />
-      <rect
-        fill="#050b10"
-        height="342"
-        width={PANEL_WIDTH - 40}
-        x="20"
-        y="54"
-      />
-      <g stroke={GRID} strokeWidth="1">
-        {[24, 172, 320, 468].map((x) => (
-          <line key={`v${x}`} x1={x} x2={x} y1="70" y2="388" />
-        ))}
-        {[118, 218, 318].map((y) => (
-          <line key={`h${y}`} x1="20" x2="472" y1={y} y2={y} />
-        ))}
-      </g>
-      <MonitorScrew x={14} y={14} />
-      <MonitorScrew x={PANEL_WIDTH - 14} y={14} />
-      <MonitorScrew x={14} y={PANEL_HEIGHT - 14} />
-      <MonitorScrew x={PANEL_WIDTH - 14} y={PANEL_HEIGHT - 14} />
-      <text
-        fill={WHITE}
-        fontFamily="MatrixType"
-        fontSize="18"
-        fontWeight="700"
-        x="30"
-        y="30"
-      >
-        {getModuleLabel(id).toUpperCase()}
-      </text>
-      <text
-        fill={MUTED}
-        fontFamily="MatrixType"
-        fontSize="13"
-        textAnchor="end"
-        x={PANEL_WIDTH - 38}
-        y="30"
-      >
-        {id === "bars" ||
-        id === "spectrum" ||
-        id === "oscillator" ||
-        id === "beat-pulse"
-          ? "AUDIO / LIVE"
-          : "MIDI / LIVE"}
-      </text>
-      <circle cx={PANEL_WIDTH - 20} cy="25" fill="#8caa6b" r="3" />
-      <text fill={MUTED} fontFamily="MatrixType" fontSize="12" x="18" y="425">
-        {id === "launchpad"
-          ? `${launchpadPadCount} SOURCES`
-          : id === "singer"
-            ? "GM VOICE / LEAD"
-            : id === "orbit"
-              ? `${instrumentCount} INSTRUMENTS`
-              : id === "pitch-map"
-                ? "PITCH / INTENSITY"
-                : id === "beat-pulse"
-                  ? "WAVEFORM PEAK"
-                  : `FRAME ${frame}`}
-      </text>
-      <text
-        fill={MUTED}
-        fontFamily="MatrixType"
-        fontSize="12"
-        textAnchor="end"
-        x={PANEL_WIDTH - 18}
-        y="425"
-      >
-        {id === "launchpad" || id === "singer" || id === "orbit"
-          ? `ACTIVE ${activeEventCount}`
-          : id === "pitch-map"
-            ? "8 SEC WINDOW"
-            : `LEVEL ${Math.max(0, ...spectrum.slice(spectrumStart, spectrumStart + SPECTRUM_BANDS)).toFixed(2)}`}
-      </text>
     </g>
   );
 }
 
-function MonitorScrew({ x, y }: { x: number; y: number }) {
+function MonitorControls({
+  activity,
+  knobAngle,
+  knobCenter,
+  knobSize,
+  lightSize,
+  lights,
+}: {
+  activity: number;
+  knobAngle: number;
+  knobCenter: { x: number; y: number };
+  knobSize: number;
+  lightSize: number;
+  lights: [number, number][];
+}) {
   return (
     <g>
-      <circle
-        cx={x}
-        cy={y}
-        fill="#141a1e"
-        r="5"
-        stroke="#7c878b"
-        strokeWidth="2"
-      />
-      <path
-        d={`M${x - 2} ${y + 2} L${x + 2} ${y - 2}`}
-        stroke="#080c0f"
-        strokeWidth="1.5"
+      {lights.map(([x, y], index) => {
+        const level = Math.max(0, activity - index * 0.12);
+        return (
+          <rect
+            key={x}
+            fill="#b6f477"
+            height={lightSize}
+            opacity={0.12 + level * 0.82}
+            shapeRendering="crispEdges"
+            width={lightSize}
+            x={x}
+            y={y}
+          />
+        );
+      })}
+      <image
+        href={knobSprite}
+        height={knobSize}
+        imageRendering="pixelated"
+        transform={`rotate(${knobAngle} ${knobCenter.x} ${knobCenter.y})`}
+        width={knobSize}
+        x={knobCenter.x - knobSize / 2}
+        y={knobCenter.y - knobSize / 2}
       />
     </g>
   );
