@@ -58,8 +58,12 @@ input {
   display: flex;
   min-block-size: 0;
   flex-direction: column;
-  border-inline-end: 2px solid #655d41;
-  background: var(--color-base-100);
+  border-inline-end: 3px solid #746b4a;
+  background-color: #191a12;
+  background-image:
+    repeating-linear-gradient(0deg, #c8b06a08 0 2px, transparent 2px 7px),
+    linear-gradient(90deg, #343326, #1a1b13 16%, #25251a 84%, #12140f);
+  box-shadow: inset -3px 0 #0b0d08, inset -5px 0 #393a29;
 }
 
 .studio-brand {
@@ -68,8 +72,11 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border-block-end: 2px solid #655d41;
-  background: #10140d;
+  border-block-end: 3px solid #746b4a;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 31px, #c8b06a0c 31px 33px),
+    linear-gradient(180deg, #3a3928 0%, #24251a 36%, #161811 100%);
+  box-shadow: inset 0 2px #a8975a55, inset 0 -3px #0a0c08;
   padding-inline: 1.25rem;
 }
 
@@ -100,17 +107,26 @@ input {
   padding: 1.25rem;
 }
 
+.studio-sidebar-scroll > section {
+  border: 2px solid #5d5940;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 5px, #b4a05b0a 5px 7px),
+    linear-gradient(135deg, #25261b, #141710 58%, #1d1f16);
+  box-shadow: inset 0 2px #8b805344, 3px 3px 0 #090b07;
+  padding: 0.75rem;
+}
+
 .studio-preview {
   container-type: size;
   display: grid;
   min-inline-size: 0;
   min-block-size: 0;
   place-items: center;
-  background-color: #080b07;
+  background-color: #12140f;
   background-image:
-    repeating-linear-gradient(0deg, transparent 0 23px, #91ad6208 23px 24px),
-    repeating-linear-gradient(90deg, transparent 0 23px, #91ad6208 23px 24px),
-    radial-gradient(ellipse at 50% 44%, #172017 0%, #0a0e09 72%, #050705 100%);
+    repeating-linear-gradient(0deg, transparent 0 31px, #b49e5a13 31px 33px),
+    repeating-linear-gradient(90deg, transparent 0 31px, #b49e5a13 31px 33px),
+    radial-gradient(ellipse at 50% 44%, #333326 0%, #1c1e16 66%, #10120d 100%);
   padding: 1rem;
 }
 
@@ -119,10 +135,10 @@ input {
   aspect-ratio: 9 / 16;
   inline-size: min(100cqw, 56.25cqh);
   overflow: clip;
-  border: 3px solid #71684d;
+  border: 4px solid #746b4a;
   border-radius: 0;
-  background: #080b07;
-  box-shadow: 0 0 0 2px #171a12, inset 0 0 0 2px #343b27;
+  background: #171911;
+  box-shadow: 0 0 0 3px #090b07, inset 0 0 0 2px #a08e5355;
   image-rendering: pixelated;
 }
 

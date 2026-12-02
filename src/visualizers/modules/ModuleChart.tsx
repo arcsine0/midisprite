@@ -469,6 +469,10 @@ export function ModuleChart({
         </clipPath>
       </defs>
       <g clipPath={`url(#monitor-screen-${id})`}>
+        <path
+          d="M74 70 Q246 18 418 70 Q452 70 452 104 V336 Q452 355 418 355 Q246 390 74 355 Q40 355 40 336 V104 Q40 70 74 70 Z"
+          fill="#050705"
+        />
         {chart}
         <path
           d={Array.from(

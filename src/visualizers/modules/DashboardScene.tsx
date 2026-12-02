@@ -16,6 +16,8 @@ import type { ModuleIds } from "./registry";
 import pixelMonitorSprite from "../../../assets/sprites/module-monitor-pixel.png";
 import pianoRollSprite from "../../../assets/sprites/piano-roll-monitor-pixel.png";
 import knobSprite from "../../../assets/sprites/monitor-knob-pixel.png";
+import headerMonitorSprite from "../../../assets/sprites/header-monitor-pixel.png";
+import machineBackplate from "../../../assets/sprites/main-machine-backplate.png";
 
 type Props = {
   frame: number;
@@ -272,43 +274,41 @@ export function DashboardScene({
         viewBox="0 0 1080 1920"
       >
         <defs>
-          <radialGradient id="terminal-backdrop" cx="50%" cy="44%" r="72%">
-            <stop offset="0%" stopColor="#182017" />
-            <stop offset="72%" stopColor="#0b100b" />
-            <stop offset="100%" stopColor="#050705" />
-          </radialGradient>
-          <pattern id="backdrop-pixels" width="48" height="48" patternUnits="userSpaceOnUse">
-            <path d="M4 7h4v4H4zm21 3h3v3h-3zm12 18h5v5h-5zM10 36h3v3h-3zm17 7h4v3h-4z" fill="#91ad62" opacity=".12" />
-            <path d="M16 19h3v3h-3zm23 26h2v2h-2zM2 27h2v2H2z" fill="#c8d993" opacity=".08" />
-          </pattern>
           <clipPath id="roll-screen">
             <path d="M108 108 Q492 26 876 108 Q932 108 932 151 V463 Q932 490 876 490 Q492 550 108 490 Q52 490 52 463 V151 Q52 108 108 108 Z" />
           </clipPath>
         </defs>
-        <rect fill="url(#terminal-backdrop)" height="1920" width="1080" />
-        <rect fill="url(#backdrop-pixels)" height="1920" width="1080" />
-        <path
-          d="M60 28 H1020 L1034 42 V76 L1020 90 H60 L46 76 V42 Z"
-          fill="#10150f"
-          shapeRendering="crispEdges"
-          stroke="#746b4a"
-          strokeWidth="3"
+        <image
+          href={machineBackplate}
+          height="1920"
+          imageRendering="pixelated"
+          preserveAspectRatio="none"
+          width="1080"
         />
-        <path
-          d="M66 34 H1016 L1028 46 V72 L1016 84 H66 L52 72 V46 Z"
-          fill="none"
-          shapeRendering="crispEdges"
-          stroke="#343b27"
-          strokeWidth="2"
-        />
-        <rect fill="#91ad62" height="8" shapeRendering="crispEdges" width="8" x="70" y="50" />
-        <rect fill="#c8d993" height="4" shapeRendering="crispEdges" width="4" x="72" y="52" />
+        <svg
+          height="74"
+          preserveAspectRatio="none"
+          viewBox="0 0 1484 150"
+          width="864"
+          x="108"
+          y="23"
+        >
+          <image
+            href={headerMonitorSprite}
+            height="150"
+            imageRendering="pixelated"
+            preserveAspectRatio="none"
+            width="1484"
+          />
+        </svg>
+        <rect fill="#91ad62" height="8" shapeRendering="crispEdges" width="8" x="128" y="50" />
+        <rect fill="#c8d993" height="4" shapeRendering="crispEdges" width="4" x="130" y="52" />
         <text
           fill="#c8d993"
           fontFamily="MatrixType Display"
           fontSize="22"
           fontWeight="700"
-          x="88"
+          x="146"
           y="68"
         >
           {titleText}
@@ -318,13 +318,13 @@ export function DashboardScene({
           fontFamily="MatrixType"
           fontSize="14"
           textAnchor="end"
-          x="1004"
+          x="934"
           y="67"
         >
           MIDI / {tempo.toFixed(0)} BPM / {time.toFixed(2)} SEC
         </text>
-        <rect fill="#708d4c" height="8" shapeRendering="crispEdges" width="8" x="1016" y="54" />
-        <rect fill="#c8d993" height="4" shapeRendering="crispEdges" width="4" x="1018" y="56" />
+        <rect fill="#708d4c" height="8" shapeRendering="crispEdges" width="8" x="946" y="54" />
+        <rect fill="#c8d993" height="4" shapeRendering="crispEdges" width="4" x="948" y="56" />
 
         {MODULE_POSITIONS.map(([x, y], slot) => (
           <g
@@ -382,7 +382,14 @@ export function DashboardScene({
               {instrumentCount} PARTS / {notes.length} EVENTS
             </text>
           </g>
-          <g clipPath="url(#roll-screen)" shapeRendering="crispEdges">
+          <g
+            clipPath="url(#roll-screen)"
+            shapeRendering="crispEdges"
+          >
+            <path
+              d="M108 108 Q492 26 876 108 Q932 108 932 151 V463 Q932 490 876 490 Q492 550 108 490 Q52 490 52 463 V151 Q52 108 108 108 Z"
+              fill="#050705"
+            />
             <g transform="translate(96 126)">
               {Array.from({ length: pitchCount }, (_, index) => {
                 const pitch = maxPitch - index;
@@ -507,38 +514,6 @@ export function DashboardScene({
           >{`${rollEnd.toFixed(1)} SEC`}</text>
         </g>
 
-        <path
-          d="M60 1790 H1020 L1032 1802 V1854 L1020 1866 H60 L48 1854 V1802 Z"
-          fill="#0d120c"
-          shapeRendering="crispEdges"
-          stroke="#5e6040"
-          strokeWidth="3"
-        />
-        <path
-          d="M66 1798 H1016 L1024 1806 V1850 L1016 1858 H66 L56 1848 V1808 Z"
-          fill="none"
-          shapeRendering="crispEdges"
-          stroke="#282f20"
-          strokeWidth="2"
-        />
-        <rect fill="#91ad62" height="8" shapeRendering="crispEdges" width="8" x="68" y="1814" />
-        <text
-          fill="#a8bc79"
-          fontFamily="MatrixType"
-          fontSize="14"
-          x="88"
-          y="1822"
-        >{`SIGNAL ${recentNotes.length ? "ACTIVE" : "IDLE"}  /  FRAME ${frame}`}</text>
-        <text
-          fill="#c8d993"
-          fontFamily="MatrixType"
-          fontSize="14"
-          textAnchor="end"
-          x="1032"
-          y="1822"
-        >
-          32-BIT DISPLAY
-        </text>
       </svg>
       <div style={{ height: 1920, position: "relative", width: 1080 }}>
         {MODULE_POSITIONS.map(([left, top], slot) => (
