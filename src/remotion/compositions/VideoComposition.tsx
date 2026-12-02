@@ -9,7 +9,7 @@ import { getModulesAtFrame } from "../../visualizers/modules/planModules";
 import { DashboardScene } from "../../visualizers/modules/DashboardScene";
 import type { VideoCompositionProps } from "./types";
 
-let warnedAboutPixelationSupport = false;
+let warnedAboutHtmlInCanvasSupport = false;
 const GLITCH_OPACITY = [0, 0.9, 0.12, 0.75, 0.05, 1, 0.55, 0.88, 1];
 const GLITCH_OFFSET = [0, -5, 4, -3, 3, -1, 0, 0, 0];
 const GLITCH_OUT_OPACITY = [1, 0.88, 0.55, 1, 0.05, 0.75, 0.12, 0.9, 0];
@@ -59,7 +59,7 @@ export function VideoComposition({
       offset: GLITCH_OFFSET[transitionFrame] ?? 0,
     };
   });
-  const pixelationSupported = isHtmlInCanvasSupported();
+  const htmlInCanvasSupported = isHtmlInCanvasSupported();
   const audioFadeFrames = Math.min(
     Math.ceil(fps * 0.5),
     Math.floor((durationInFrames - 1) / 2),
@@ -100,15 +100,15 @@ export function VideoComposition({
         tempos={tempos}
         waveform={waveform}
         spectrum={spectrum}
-        pixelationSupported={pixelationSupported}
+        htmlInCanvasSupported={htmlInCanvasSupported}
       />
     </div>
   );
-  if (!pixelationSupported && !warnedAboutPixelationSupport) {
+  if (!htmlInCanvasSupported && !warnedAboutHtmlInCanvasSupport) {
     console.warn(
-      "[Midisprite] Pixelation requires Canvas Draw Element support; enable chrome://flags/#canvas-draw-element.",
+      "[Midisprite] Monitor curvature requires HTML-in-Canvas support; enable chrome://flags/#canvas-draw-element.",
     );
-    warnedAboutPixelationSupport = true;
+    warnedAboutHtmlInCanvasSupport = true;
   }
 
   return (

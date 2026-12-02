@@ -2,7 +2,7 @@ import type { MidiNote } from "../../core/project/midiProject";
 import { SPECTRUM_BANDS } from "../../core/project/audioFeatures";
 import { VISUALIZER_ACCENTS } from "../../core/visualPalette";
 import { getInstrumentColor, getLaunchpadKey } from "../midi/instrumentColors";
-import { getModuleLabel, type ModuleId } from "./registry";
+import type { ModuleId } from "./registry";
 
 type Props = {
   frame: number;
@@ -81,7 +81,7 @@ export function ModuleChart({
   if (id === "oscillator") {
     chart = (
       <path
-        d={`M24 236 L${waveformPoints.join(" L")}`}
+        d={`M36 236 L${waveformPoints.join(" L")}`}
         fill="none"
         stroke="#7ef9e5"
         strokeWidth="3"
@@ -90,8 +90,8 @@ export function ModuleChart({
   } else if (id === "bars") {
     chart = Array.from({ length: SPECTRUM_BANDS }, (_, index) => {
       const value = level(index);
-      const height = 16 + value * 238;
-      const x = 20 + (index / SPECTRUM_BANDS) * 452;
+      const height = 16 + value * 220;
+      const x = 36 + (index / SPECTRUM_BANDS) * 420;
       return (
         <rect
           key={index}
@@ -100,17 +100,17 @@ export function ModuleChart({
           opacity={0.48 + value * 0.52}
           width="8"
           x={x}
-          y={370 - height}
+          y={354 - height}
         />
       );
     });
   } else if (id === "spectrum") {
     const points = Array.from({ length: SPECTRUM_BANDS * 2 }, (_, index) => {
       const value = level(Math.floor(index / 2));
-      const x = 20 + (index / (SPECTRUM_BANDS * 2 - 1)) * 452;
+      const x = 36 + (index / (SPECTRUM_BANDS * 2 - 1)) * 420;
       const y =
-        340 -
-        value * 220 -
+        330 -
+        value * 200 -
         Math.sin(index * 0.3 + frame / 12) * (2 + value * 12);
       return `${x},${y}`;
     });
@@ -155,7 +155,7 @@ export function ModuleChart({
       };
     }).sort((a, b) => a.depth - b.depth);
     chart = (
-      <>
+      <g transform="translate(264 236) scale(1.5) translate(-246 -236)">
         {asciiCube.map((point, index) => (
           <text
             key={index}
@@ -171,7 +171,7 @@ export function ModuleChart({
             {point.glyph}
           </text>
         ))}
-      </>
+      </g>
     );
   } else if (id === "launchpad") {
     const activity = new Map<string, number>();
@@ -183,17 +183,17 @@ export function ModuleChart({
     }
     chart = Array.from({ length: 16 }, (_, index) => {
       const pad = launchpadPads[index];
-      const x = 96 + (index % 4) * 76;
-      const y = 98 + Math.floor(index / 4) * 76;
+      const x = 63 + (index % 4) * 94;
+      const y = 112 + Math.floor(index / 4) * 62;
       if (!pad) {
         return (
           <g key={`empty-${index}`}>
             <rect
               fill="#0a141a"
-              height="62"
+              height="56"
               rx="3"
               stroke="#263740"
-              width="62"
+              width="84"
               x={x}
               y={y}
             />
@@ -202,8 +202,8 @@ export function ModuleChart({
               fontFamily="MatrixType"
               fontSize="10"
               textAnchor="middle"
-              x={x + 31}
-              y={y + 39}
+              x={x + 42}
+              y={y + 35}
             >
               {String(index + 1).padStart(2, "0")}
             </text>
@@ -221,16 +221,16 @@ export function ModuleChart({
           <rect
             fill={energy ? color : "#0a141a"}
             fillOpacity={energy ? 0.22 + energy * 0.68 : 1}
-            height="62"
+            height="56"
             rx="3"
             stroke={energy ? color : "#263740"}
             strokeWidth={energy ? 2 + energy * 2 : 1}
-            width="62"
+            width="84"
             x={x}
             y={y}
           />
           <circle
-            cx={x + 52}
+            cx={x + 72}
             cy={y + 10}
             fill={energy ? color : "#273740"}
             r="3"
@@ -240,8 +240,8 @@ export function ModuleChart({
             fontFamily="MatrixType"
             fontSize="10"
             textAnchor="middle"
-            x={x + 31}
-            y={y + 39}
+            x={x + 42}
+            y={y + 35}
           >
             {pad.channel === 9 ? pad.noteName : `T${pad.track + 1}`}
           </text>
@@ -265,7 +265,7 @@ export function ModuleChart({
     const shakeX = Math.sin(time * Math.PI * 20) * energy * 2.5;
     const shakeY = Math.sin(time * Math.PI * 26) * energy * 1.5;
     chart = (
-      <g transform={`translate(${shakeX} ${floatY + shakeY})`}>
+      <g transform={`translate(${shakeX} ${floatY + shakeY}) translate(246 236) scale(1.25) translate(-246 -236)`}>
         <circle
           cx="246"
           cy="218"
@@ -307,13 +307,13 @@ export function ModuleChart({
     const sweepAngle = (time * Math.PI) / 2 - Math.PI / 2;
     const sweepStart = sweepAngle - 0.14;
     const sweepEnd = sweepAngle + 0.14;
-    const sweepX = 246 + Math.cos(sweepStart) * 146;
-    const sweepY = 236 + Math.sin(sweepStart) * 146;
-    const sweepEndX = 246 + Math.cos(sweepEnd) * 146;
-    const sweepEndY = 236 + Math.sin(sweepEnd) * 146;
+    const sweepX = 246 + Math.cos(sweepStart) * 144;
+    const sweepY = 236 + Math.sin(sweepStart) * 144;
+    const sweepEndX = 246 + Math.cos(sweepEnd) * 144;
+    const sweepEndY = 236 + Math.sin(sweepEnd) * 144;
     chart = (
       <>
-        {[42, 76, 110, 146].map((radius) => (
+        {[42, 76, 110, 144].map((radius) => (
           <circle
             key={radius}
             cx="246"
@@ -325,7 +325,7 @@ export function ModuleChart({
         ))}
         <path d="M100 236 H392 M246 90 V382" stroke="#273640" />
         <path
-          d={`M246 236 L${sweepX} ${sweepY} A146 146 0 0 1 ${sweepEndX} ${sweepEndY} Z`}
+          d={`M246 236 L${sweepX} ${sweepY} A144 144 0 0 1 ${sweepEndX} ${sweepEndY} Z`}
           fill="#65e7ff"
           fillOpacity="0.12"
         />
@@ -337,7 +337,7 @@ export function ModuleChart({
               (Math.PI * 2)) /
             (Math.PI / 2);
           if (pulseAge > RADAR_PULSE_SECONDS) return null;
-          const radius = 146 - (pulseAge / RADAR_PULSE_SECONDS) * 112;
+          const radius = 144 - (pulseAge / RADAR_PULSE_SECONDS) * 104;
           const x = 246 + Math.cos(angle) * radius;
           const y = 236 + Math.sin(angle) * radius;
           return (
@@ -360,9 +360,9 @@ export function ModuleChart({
           strokeOpacity="0.72"
           strokeWidth="2"
           x1="246"
-          x2={246 + Math.cos(sweepAngle) * 146}
+          x2={246 + Math.cos(sweepAngle) * 144}
           y1="236"
-          y2={236 + Math.sin(sweepAngle) * 146}
+          y2={236 + Math.sin(sweepAngle) * 144}
         />
         <circle cx="246" cy="236" fill="#dffefa" r="4" />
       </>
@@ -394,7 +394,7 @@ export function ModuleChart({
       }
     }
     const peak = Math.max(0.001, ...density);
-    const plot = { x: 42, y: 96, width: 414, height: 270 };
+    const plot = { x: 32, y: 112, width: 428, height: 254 };
     const binWidth = plot.width / binCount;
     chart = (
       <>
@@ -463,16 +463,8 @@ export function ModuleChart({
       className="block h-full w-full"
       viewBox="0 0 492 474"
     >
-      <defs>
-        <clipPath id={`monitor-screen-${id}`}>
-          <path d="M74 70 Q246 18 418 70 Q452 70 452 104 V336 Q452 355 418 355 Q246 390 74 355 Q40 355 40 336 V104 Q40 70 74 70 Z" />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#monitor-screen-${id})`}>
-        <path
-          d="M74 70 Q246 18 418 70 Q452 70 452 104 V336 Q452 355 418 355 Q246 390 74 355 Q40 355 40 336 V104 Q40 70 74 70 Z"
-          fill="#050705"
-        />
+      <rect fill="#050705" height="474" width="492" />
+      <g>
         {chart}
         <path
           d={Array.from(
@@ -484,17 +476,6 @@ export function ModuleChart({
           strokeOpacity="0.07"
           strokeWidth="1"
         />
-        <text
-          fill="#c8d993"
-          fontFamily="MatrixType"
-          fontSize="14"
-          fontWeight="700"
-          letterSpacing="1"
-          x="66"
-          y="96"
-        >
-          {getModuleLabel(id).toUpperCase()}
-        </text>
       </g>
     </svg>
   );

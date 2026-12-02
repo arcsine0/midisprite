@@ -1,27 +1,25 @@
 import type { ReactNode } from "react";
-import { pixelate } from "@remotion/effects/pixelate";
+import { barrelDistortion } from "@remotion/effects/barrel-distortion";
 import { HtmlInCanvas } from "remotion";
-import { convexBarrelDistortion } from "./convexBarrelDistortion";
 
 const screenEffects = [
-  pixelate({ blockSize: 4 }),
-  convexBarrelDistortion({ amount: 0.06 }),
+  barrelDistortion({ amount: 0.1 }),
 ];
 
 type Props = {
   children: ReactNode;
+  htmlInCanvasSupported: boolean;
   height: number;
   left: number;
-  supported: boolean;
   top: number;
   width: number;
 };
 
-export function PixelatedLayer({
+export function MonitorScreenLayer({
   children,
+  htmlInCanvasSupported,
   height,
   left,
-  supported,
   top,
   width,
 }: Props) {
@@ -36,7 +34,7 @@ export function PixelatedLayer({
         width,
       }}
     >
-      {supported ? (
+      {htmlInCanvasSupported ? (
         <HtmlInCanvas
           effects={screenEffects}
           height={height}
