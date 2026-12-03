@@ -7,6 +7,18 @@ export const moduleRegistry = [
   { id: "launchpad", label: "MIDI Launchpad" },
   { id: "singer", label: "Singing Face" },
   { id: "beat-pulse", label: "Beat Pulse" },
+  { id: "waterfall", label: "Spectral Waterfall" },
+  { id: "horizon", label: "Note Horizon" },
+  { id: "helix", label: "Harmonic Helix" },
+  { id: "stardust", label: "Note Stardust" },
+  { id: "chroma-wheel", label: "Chromatic Wheel" },
+  { id: "pulse-bloom", label: "Pulse Bloom" },
+  { id: "dvd-bounce", label: "DVD Bounce" },
+  { id: "chord-fireworks", label: "Chord Fireworks" },
+  { id: "space-invaders", label: "Space Invaders" },
+  { id: "beat-pong", label: "Beat Pong" },
+  { id: "snare-flight", label: "Snare Flight" },
+  { id: "beat-breaker", label: "Beat Breaker" },
 ] as const;
 
 export type ModuleId = (typeof moduleRegistry)[number]["id"];

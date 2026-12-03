@@ -240,6 +240,11 @@ export function DashboardScene({
     120,
   );
   const tempoMap = tempos.length ? tempos : [{ time: 0, bpm: 120 }];
+  const beatPosition = tempoMap.reduce((beats, item, index) => {
+    const start = Math.max(0, item.time);
+    const end = Math.min(time, tempoMap[index + 1]?.time ?? time);
+    return beats + Math.max(0, end - start) * item.bpm / 60;
+  }, Math.max(0, Math.min(time, tempoMap[0].time)) * 2);
   const beatMarks = tempoMap.flatMap((item, index) => {
     const start = Math.max(rollStart, item.time);
     const nextTempoTime = tempoMap[index + 1]?.time ?? rollEnd;
@@ -523,6 +528,8 @@ export function DashboardScene({
               >
                 <ModuleChart
                   beatPulse={beatPulse}
+                  beatPosition={beatPosition}
+                  bpm={tempo}
                   frame={frame}
                   id={modules[slot]}
                   launchpadPads={launchpadPads}
@@ -530,6 +537,7 @@ export function DashboardScene({
                   minPitch={minPitch}
                   notes={pitchNotes}
                   recentNotes={recentNotes}
+                  sequenceNotes={notes}
                   spectrum={spectrum}
                   spectrumStart={spectrumStart}
                   time={time}
